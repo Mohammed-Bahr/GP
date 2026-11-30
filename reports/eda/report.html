@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CICIDS2017 - Dataset Exploration</title>
+<style>
+:root { --ink:#1f2430; --muted:#6b7280; --line:#e5e7eb; --accent:#4C72B0; }
+* { box-sizing: border-box; }
+body { margin:0; padding:0 0 60px; background:#f7f8fa; color:var(--ink);
+       font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+header { background:linear-gradient(120deg,#1f2937,#374151); color:white;
+         padding:34px 40px 28px; }
+header h1 { margin:0 0 6px; font-size:28px; letter-spacing:-.4px; }
+header p { margin:0; color:#d1d5db; font-size:14px; }
+.wrap { max-width:1180px; margin:0 auto; padding:0 24px; }
+.cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+         gap:14px; margin:-26px 0 30px; }
+.card { background:white; border:1px solid var(--line); border-radius:12px;
+        padding:16px 18px; box-shadow:0 2px 10px rgba(15,23,42,.05); }
+.card .num { font-size:24px; font-weight:700; color:var(--accent); }
+.card .lbl { font-size:12px; color:var(--muted); text-transform:uppercase;
+             letter-spacing:.5px; margin-top:2px; }
+section { background:white; border:1px solid var(--line); border-radius:12px;
+          padding:22px 26px; margin:0 0 22px; box-shadow:0 1px 4px rgba(15,23,42,.04); }
+section h2 { margin:0 0 4px; font-size:19px; }
+section .note { color:var(--muted); font-size:13.5px; margin:0 0 16px; }
+img { max-width:100%; border:1px solid var(--line); border-radius:8px; display:block; }
+table { width:100%; border-collapse:collapse; font-size:13px; }
+th, td { text-align:left; padding:7px 10px; border-bottom:1px solid var(--line); }
+th { color:var(--muted); font-weight:600; font-size:11.5px; text-transform:uppercase;
+     letter-spacing:.4px; }
+td.num { text-align:right; font-variant-numeric:tabular-nums; }
+tr:last-child td { border-bottom:none; }
+.bar { height:8px; border-radius:4px; background:var(--accent); display:inline-block; }
+.two { display:grid; grid-template-columns:1fr 1fr; gap:24px; }
+@media (max-width:800px){ .two{grid-template-columns:1fr;} }
+footer { color:var(--muted); font-size:12px; text-align:center; margin-top:26px; }
+code { background:#eef2f7; padding:1px 5px; border-radius:4px; font-size:12.5px; }
+</style></head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>CICIDS2017 - Dataset Exploration</h1>
+    <p>Automatic profile of the CSV captures in <code>Dataset/</code> &middot; generated 2026-11-29 06:30</p>
+  </div>
+</header>
+<div class="wrap">
+  <div class="cards">
+    <div class="card"><div class="num">8</div><div class="lbl">Capture files</div></div>
+    <div class="card"><div class="num">2.83M</div><div class="lbl">Flows</div></div>
+    <div class="card"><div class="num">78</div><div class="lbl">Features</div></div>
+    <div class="card"><div class="num">15</div><div class="lbl">Classes</div></div>
+    <div class="card"><div class="num">80.3%</div><div class="lbl">Largest class</div></div>
+    <div class="card"><div class="num">256,479</div><div class="lbl">Duplicate rows</div></div>
+  </div>
+
+  <section>
+    <h2>Classes at a glance</h2>
+    <p class="note">Benign traffic is the majority; several attacks are extremely rare.
+    Rare classes need special handling (resampling, class weights, or a binary Benign/Attack model).</p>
+    <table>
+      <thead><tr><th>Class</th><th class="num">Flows</th><th class="num">Share</th><th>Relative size</th></tr></thead>
+      <tbody><tr><td>Benign</td><td class='num'>2,273,097</td><td class='num'>80.30%</td><td><span class='bar' style='width:80.30036637024273%'></span></td></tr><tr><td>DoS Hulk</td><td class='num'>231,073</td><td class='num'>8.16%</td><td><span class='bar' style='width:8.162980531966342%'></span></td></tr><tr><td>PortScan</td><td class='num'>158,930</td><td class='num'>5.61%</td><td><span class='bar' style='width:5.614427024989552%'></span></td></tr><tr><td>DDoS</td><td class='num'>128,027</td><td class='num'>4.52%</td><td><span class='bar' style='width:4.522734843820156%'></span></td></tr><tr><td>DoS GoldenEye</td><td class='num'>10,293</td><td class='num'>0.36%</td><td><span class='bar' style='width:0.4%'></span></td></tr><tr><td>FTP-Patator</td><td class='num'>7,938</td><td class='num'>0.28%</td><td><span class='bar' style='width:0.4%'></span></td></tr><tr><td>SSH-Patator</td><td class='num'>5,897</td><td class='num'>0.21%</td><td><span class='bar' style='width:0.4%'></span></td></tr><tr><td>DoS slowloris</td><td class='num'>5,796</td><td class='num'>0.20%</td><td><span class='bar' style='width:0.4%'></span></td></tr><tr><td>DoS Slowhttptest</td><td class='num'>5,499</td><td class='num'>0.19%</td><td><span class='bar' style='width:0.4%'></span></td></tr><tr><td>Bot</td><td class='num'>1,966</td><td class='num'>0.07%</td><td><span class='bar' style='width:0.4%'></span></td></tr><tr><td>Web Attack - Brute Force</td><td class='num'>1,507</td><td class='num'>0.05%</td><td><span class='bar' style='width:0.4%'></span></td></tr><tr><td>Web Attack - XSS</td><td class='num'>652</td><td class='num'>0.02%</td><td><span class='bar' style='width:0.4%'></span></td></tr><tr><td>Infiltration</td><td class='num'>36</td><td class='num'>0.00%</td><td><span class='bar' style='width:0.4%'></span></td></tr><tr><td>Web Attack - Sql Injection</td><td class='num'>21</td><td class='num'>0.00%</td><td><span class='bar' style='width:0.4%'></span></td></tr><tr><td>Heartbleed</td><td class='num'>11</td><td class='num'>0.00%</td><td><span class='bar' style='width:0.4%'></span></td></tr></tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>Capture files</h2>
+    <p class="note">Each file is one day/session. Keep whole files on one side of a train/test split
+    to avoid leaking near-duplicate flows.</p>
+    <table>
+      <thead><tr><th>File</th><th class="num">Rows</th><th class="num">Columns</th></tr></thead>
+      <tbody><tr><td>Friday-WorkingHours-Afternoon-DDos.pcap_ISCX.csv</td><td class='num'>225,745</td><td class='num'>79</td></tr><tr><td>Friday-WorkingHours-Afternoon-PortScan.pcap_ISCX.csv</td><td class='num'>286,467</td><td class='num'>79</td></tr><tr><td>Friday-WorkingHours-Morning.pcap_ISCX.csv</td><td class='num'>191,033</td><td class='num'>79</td></tr><tr><td>Monday-WorkingHours.pcap_ISCX.csv</td><td class='num'>529,918</td><td class='num'>79</td></tr><tr><td>Thursday-WorkingHours-Afternoon-Infilteration.pcap_ISCX.csv</td><td class='num'>288,602</td><td class='num'>79</td></tr><tr><td>Thursday-WorkingHours-Morning-WebAttacks.pcap_ISCX.csv</td><td class='num'>170,366</td><td class='num'>79</td></tr><tr><td>Tuesday-WorkingHours.pcap_ISCX.csv</td><td class='num'>445,909</td><td class='num'>79</td></tr><tr><td>Wednesday-workingHours.pcap_ISCX.csv</td><td class='num'>692,703</td><td class='num'>79</td></tr></tbody>
+    </table>
+  </section>
+
+  
+        <section>
+          <h2>Class distribution</h2>
+          <p class="note">How many network flows exist per label. Note the log scale: Benign dominates by orders of magnitude.</p>
+          <img src="01_class_distribution.png" alt="01_class_distribution.png">
+        </section>
+        <section>
+          <h2>Class distribution per capture file</h2>
+          <p class="note">What share of each capture file belongs to each class. A class living in one file can leak into train/test splits.</p>
+          <img src="02_class_by_file.png" alt="02_class_by_file.png">
+        </section>
+        <section>
+          <h2>Data quality</h2>
+          <p class="note">Columns with missing or infinite values. These must be imputed or dropped before training.</p>
+          <img src="03_data_quality.png" alt="03_data_quality.png">
+        </section>
+        <section>
+          <h2>Feature shapes</h2>
+          <p class="note">Shape of the main numeric features (clipped to the 1st-99th percentile so outliers don&#x27;t hide the shape).</p>
+          <img src="04_feature_distributions.png" alt="04_feature_distributions.png">
+        </section>
+        <section>
+          <h2>Key features per class</h2>
+          <p class="note">How a handful of key features differ between Benign traffic and each attack family.</p>
+          <img src="05_boxplots_by_class.png" alt="05_boxplots_by_class.png">
+        </section>
+        <section>
+          <h2>Feature correlation</h2>
+          <p class="note">Redundant features: dark red/blue pairs carry almost the same information.</p>
+          <img src="06_correlation_heatmap.png" alt="06_correlation_heatmap.png">
+        </section>
+        <section>
+          <h2>Which features matter</h2>
+          <p class="note">Which features a Random Forest uses most to tell Benign from Attack, and to tell classes apart.</p>
+          <img src="07_feature_importance.png" alt="07_feature_importance.png">
+        </section>
+        <section>
+          <h2>PCA: can the classes be separated?</h2>
+          <p class="note">All features squashed into 2 dimensions. Well-separated clouds mean the classes are easy to distinguish.</p>
+          <img src="08_pca_scatter.png" alt="08_pca_scatter.png">
+        </section>
+        <section>
+          <h2>Attack signatures</h2>
+          <p class="note">Average feature value per class (z-scored). Bright cells = that class is unusual for that feature.</p>
+          <img src="09_class_profile.png" alt="09_class_profile.png">
+        </section>
+
+  <section>
+    <h2>Columns that need cleaning</h2>
+    <p class="note">These columns contain NaN or infinite values (mostly division by zero in rate features).
+    Impute them, or drop them if the column is also constant.</p>
+    <table>
+      <thead><tr><th>Column</th><th class="num">Missing</th><th class="num">Infinite</th><th class="num">Missing %</th></tr></thead>
+      <tbody><tr><td><code>Flow Bytes/s</code></td><td class='num'>1,358</td><td class='num'>1,509</td><td class='num'>0.05%</td></tr><tr><td><code>Flow Packets/s</code></td><td class='num'>0</td><td class='num'>2,867</td><td class='num'>0.00%</td></tr></tbody>
+    </table>
+    <p class="note" style="margin-top:14px">Constant columns (zero information): <code>Bwd PSH Flags</code>, <code>Bwd URG Flags</code>, <code>Fwd Avg Bytes/Bulk</code>, <code>Fwd Avg Packets/Bulk</code>, <code>Fwd Avg Bulk Rate</code>, <code>Bwd Avg Bytes/Bulk</code>, <code>Bwd Avg Packets/Bulk</code>, <code>Bwd Avg Bulk Rate</code></p>
+  </section>
+
+  <section>
+    <h2>Feature glossary</h2>
+    <p class="note">Plain-English meaning of the most important columns.</p>
+    <table><thead><tr><th>Column</th><th>What it means</th></tr></thead>
+    <tbody><tr><td><code>Destination Port</code></td><td>Port the flow is aimed at (443 = HTTPS, 80 = HTTP, 22 = SSH ...)</td></tr><tr><td><code>Flow Duration</code></td><td>How long the flow lasted, in microseconds</td></tr><tr><td><code>Total Fwd Packets</code></td><td>Packets sent from client to server</td></tr><tr><td><code>Total Backward Packets</code></td><td>Packets sent from server back to client</td></tr><tr><td><code>Total Length of Fwd Packets</code></td><td>Total bytes sent client -&gt; server</td></tr><tr><td><code>Total Length of Bwd Packets</code></td><td>Total bytes sent server -&gt; client</td></tr><tr><td><code>Flow Bytes/s</code></td><td>Throughput of the flow (bytes per second)</td></tr><tr><td><code>Flow Packets/s</code></td><td>Packet rate of the flow (packets per second)</td></tr><tr><td><code>Flow IAT Mean</code></td><td>Average gap between two packets (inter-arrival time)</td></tr><tr><td><code>Flow IAT Std</code></td><td>Variation in the gaps between packets</td></tr><tr><td><code>Fwd Packet Length Mean</code></td><td>Average size of client -&gt; server packets</td></tr><tr><td><code>Bwd Packet Length Mean</code></td><td>Average size of server -&gt; client packets</td></tr><tr><td><code>Packet Length Mean</code></td><td>Average packet size in the flow</td></tr><tr><td><code>Average Packet Size</code></td><td>Average bytes per packet</td></tr><tr><td><code>SYN Flag Count</code></td><td>Number of TCP SYN flags (connection attempts)</td></tr><tr><td><code>ACK Flag Count</code></td><td>Number of TCP ACK flags</td></tr><tr><td><code>PSH Flag Count</code></td><td>Number of TCP PSH flags (push data immediately)</td></tr><tr><td><code>RST Flag Count</code></td><td>Number of TCP RST flags (connection resets)</td></tr><tr><td><code>FIN Flag Count</code></td><td>Number of TCP FIN flags (normal connection close)</td></tr><tr><td><code>Down/Up Ratio</code></td><td>Download / upload ratio of the flow</td></tr><tr><td><code>Init_Win_bytes_forward</code></td><td>Initial TCP window size advertised by the client</td></tr><tr><td><code>Init_Win_bytes_backward</code></td><td>Initial TCP window size advertised by the server</td></tr><tr><td><code>Active Mean</code></td><td>Average time the flow was active before going idle</td></tr><tr><td><code>Idle Mean</code></td><td>Average time the flow stayed idle</td></tr><tr><td><code>Subflow Fwd Bytes</code></td><td>Bytes carried by client -&gt; server sub-flows</td></tr><tr><td><code>min_seg_size_forward</code></td><td>Smallest TCP segment size seen from the client</td></tr></tbody></table>
+  </section>
+
+  <section>
+    <h2>What to do next</h2>
+    <ul style="line-height:1.8;font-size:14px;margin:0;padding-left:20px">
+      <li><strong>Drop duplicates</strong> before splitting: 256,479 rows
+          (9.1%) repeat an earlier row and would inflate test scores.</li>
+      <li>Drop or merge the 8 constant columns and impute the NaN/infinite ones.</li>
+      <li>Train a <strong>binary Benign vs Attack</strong> model first, then a multiclass one.</li>
+      <li>Use <code>class_weight="balanced"</code> or resampling for the tiny classes
+          (Infiltration, Heartbleed, SQL Injection have only a few dozen rows).</li>
+      <li>Split by capture file (or by time), not randomly, to avoid leakage.</li>
+      <li>Scale features (<code>StandardScaler</code> / <code>RobustScaler</code>) - many are heavy-tailed.</li>
+      <li><strong>Beware shortcut features:</strong> <code>Destination Port</code> and the two
+          <code>Init_Win_bytes</code> columns dominate the model. They can encode how an attack
+          was launched rather than what it looks like, so validate on an unseen capture file.</li>
+    </ul>
+  </section>
+</div>
+<footer>Generated by <code>explore_dataset.py</code></footer>
+</body></html>
