@@ -1,0 +1,77 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://autonomous-soc.io/schemas/range_contract/v1.json",
+  "title": "Mini-Enterprise Cyber Range Integration Contract",
+  "description": "Versioned contract for SOC integration with the Mini-Enterprise Cyber Range. The Cyber Range is a SEPARATE system - this contract defines the interface contract only.",
+  "version": "1.0",
+  "title": "Range Event Contract",
+  "type": "object",
+  "required": ["event_id", "source_system", "source_type", "event_type", "timestamp"],
+  "properties": {
+    "event_id": {
+      "type": "string",
+      "description": "Unique identifier for the event within the range",
+      "example": "evt-20240115-001"
+    },
+    "source_system": {
+      "type": "string",
+      "description": "Identifier of the range component that generated the event",
+      "examples": ["win-01", "ubuntu-01", "suricata-01", "zeek-01", "wazuh-manager", "juice-shop-01", "postgres-01", "mysql-01", "localstack-01"],
+      "examples": ["win-01", "ubuntu-01", "suricata-01", "zeek-01", "wazuh-manager", "juice-shop-01", "postgres-01", "mysql-01", "localstack-01"]
+    },
+    "source_type": {
+      "type": "string",
+      "description": "Type of data source within the range",
+      "examples": ["windows_event_log", "syslog", "auditd", "suricata_eve", "zeek_conn", "zeek_dns", "zeek_http", "cloudtrail", "wazuh_alert", "app_access_log", "api_auth_log"],
+      "examples": ["windows_event_log", "syslog", "auditd", "suricata_eve", "zeek_conn", "zeek_dns", "zeek_http", "cloudtrail", "wazuh_alert", "app_access_log", "api_auth_log"]
+    },
+    "event_type": {
+      "type": "string",
+      "description": "Specific event type within the source",
+      "examples": ["login", "process_create", "file_create", "network_connection", "alert", "query", "api_call"]
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Timestamp of the event in ISO 8601 format"
+    },
+    "source_timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Original timestamp from the source system if different from ingestion time"
+    },
+    "raw_event": {
+      "type": "object",
+      "description": "Original raw event payload from the source system"
+    },
+    "normalized_fields": {
+      "type": "object",
+      "description": "Normalized fields extracted from the raw event",
+      "properties": {
+        "src_ip": {"type": "string"},
+        "dst_ip": {"type": "string"},
+        "src_port": {"type": "integer"},
+        "dst_port": {"type": "integer"},
+        "protocol": {"type": "string"},
+        "username": {"type": "string"},
+        "hostname": {"type": "string"},
+        "process_name": {"type": "string"},
+        "command_line": {"type": "string"},
+        "file_path": {"type": "string"},
+        "authentication_status": {"type": "string"},
+        "network_status": {"type": "string"}
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "description": "Provenance information about how the event was collected",
+      "properties": {
+        "collection_method": {"type": "string", "enum": ["webhook", "poll", "file_watch", "api_poll"]},
+        "collected_at": {"type": "string", "format": "date-time"},
+        "range_version": {"type": "string"},
+        "sensor_id": {"type": "string"}
+      }
+    }
+  },
+  "required": ["event_id", "source_system", "source_type", "event_type", "timestamp"]
+}

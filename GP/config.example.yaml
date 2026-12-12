@@ -1,0 +1,194 @@
+# Autonomous SOC Platform Configuration
+# ========================================
+# Copy this file to config.yaml and fill in your values.
+# NEVER commit actual API keys or secrets to version control.
+# Use ${ENV_VAR_NAME} syntax for environment variable substitution.
+#
+# See CONFIGURATION.md for detailed documentation of each section.
+
+# ---------------------------------------------------------------------------
+# Project
+# ---------------------------------------------------------------------------
+project:
+  name: "autonomous_soc"
+  environment: "development"  # development, staging, production
+
+# ---------------------------------------------------------------------------
+# Privacy & Data Protection
+# ---------------------------------------------------------------------------
+privacy:
+  data_classification: "test_data"  # test_data, real_company_data
+  redact_sensitive_fields: true
+  allow_external_llm: true
+  allowed_hosts: []  # Empty list means all hosts allowed when allow_external_llm is true
+  pseudonymization:
+    enabled: true
+    method: "hmac"  # hmac, token_mapping
+    preserve_consistent_identity: true
+    mapping_storage: "restricted"  # restricted, encrypted
+
+# ---------------------------------------------------------------------------
+# LLM Configuration
+# ---------------------------------------------------------------------------
+llm:
+  default_provider: "openai_compatible"  # openai_compatible, ollama, gemini
+  default_model: "model-name"
+
+  roles:
+    triage:
+      enabled: true
+      provider: "openai_compatible"  # openai_compatible, ollama, gemini
+      base_url: "https://example.com/v1"
+      api_key_env: "SOC_TRIAGE_API_KEY"
+      model: "model-name"
+      temperature: 0.0
+      max_tokens: 1200
+
+    facts:
+      enabled: true
+      provider: "openai_compatible"
+      base_url: "https://example.com/v1"
+      api_key_env: "SOC_FACTS_API_KEY"
+      model: "model-name"
+      temperature: 0.0
+      max_tokens: 1500
+
+    planner:
+      enabled: true
+      provider: "openai_compatible"
+      base_url: "https://example.com/v1"
+      api_key_env: "SOC_PLANNER_API_KEY"
+      model: "model-name"
+      temperature: 0.0
+      max_tokens: 1200
+
+    investigator:
+      enabled: true
+      provider: "openai_compatible"
+      base_url: "https://example.com/v1"
+      api_key_env: "SOC_INVESTIGATOR_API_KEY"
+      model: "model-name"
+      temperature: 0.0
+      max_tokens: 2500
+
+    judge:
+      enabled: true
+      provider: "openai_compatible"
+      base_url: "https://example.com/v1"
+      api_key_env: "SOC_JUDGE_API_KEY"
+      model: "model-name"
+      temperature: 0.0
+      max_tokens: 1000
+
+    remediation:
+      enabled: true
+      provider: "openai_compatible"
+      base_url: "https://example.com/v1"
+      api_key_env: "SOC_REMEDIATION_API_KEY"
+      model: "model-name"
+      temperature: 0.2
+      max_tokens: 1500
+
+    report_writer:
+      enabled: true
+      provider: "openai_compatible"
+      base_url: "https://example.com/v1"
+      api_key_env: "SOC_REPORT_API_KEY"
+      model: "model-name"
+      temperature: 0.1
+      max_tokens: 2000
+
+  options:
+    timeout_s: 60
+    max_retries: 3
+    max_concurrency: 3
+    requests_per_minute: 30
+    context_limit_tokens: 8000
+    max_events_per_context: 30
+    max_evidence_chars: 3000
+    max_tool_calls_per_investigation: 12
+
+# ---------------------------------------------------------------------------
+# Ingestion Pipeline
+# ---------------------------------------------------------------------------
+pipeline:
+  mode: "static"  # static, live, hybrid
+  batch_size: 500
+  concurrency: 4
+  output_dir: "outputs"
+  cache_dir: ".cache"
+
+# ---------------------------------------------------------------------------
+# Integrations
+# ---------------------------------------------------------------------------
+integrations:
+  wazuh:
+    enabled: false
+  rest_api:
+    enabled: false
+  linux_ssh:
+    enabled: false
+  active_directory:
+    enabled: false
+  postgresql:
+    enabled: false
+  mysql:
+    enabled: false
+  windows_winrm:
+    enabled: false
+  localstack:
+    enabled: false
+  suricata:
+    enabled: false
+  zeek:
+    enabled: false
+
+# ---------------------------------------------------------------------------
+# Detection
+# ---------------------------------------------------------------------------
+detection:
+  sigma_enabled: true
+  isolation_forest_enabled: true
+  lof_enabled: false
+  one_class_svm_enabled: false
+  dbscan_enabled: false
+
+# ---------------------------------------------------------------------------
+# Tier 1 Triage
+# ---------------------------------------------------------------------------
+triage:
+  auto_close_supported_false_positives: false
+  escalation_threshold: 0.70
+  require_evidence: true
+
+# ---------------------------------------------------------------------------
+# Tier 2 Investigation
+# ---------------------------------------------------------------------------
+investigation:
+  attack_mapping_enabled: true
+  threat_intelligence_enabled: true
+  knowledge_graph_enabled: true
+
+# ---------------------------------------------------------------------------
+# Controlled Response
+# ---------------------------------------------------------------------------
+response:
+  simulation_mode: true
+  require_approval: true
+  allow_automatic_containment: false
+  allowed_actions: []
+
+# ---------------------------------------------------------------------------
+# Audit
+# ---------------------------------------------------------------------------
+audit:
+  enabled: true
+  store_inputs: false
+  store_outputs: true
+
+# ---------------------------------------------------------------------------
+# Analyst Feedback
+# ---------------------------------------------------------------------------
+feedback:
+  enabled: true
+  require_analyst_validation: true

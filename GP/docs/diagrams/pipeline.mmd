@@ -1,0 +1,127 @@
+%% Autonomous SOC Platform — Operational Data Pipeline
+%% Tier 1 (triage), Tier 2 (investigation), Response (controlled playbooks).
+%% LLM receives ONLY bounded EvidenceBundle (context-size limited, redacted, cited).
+
+flowchart TB
+
+  subgraph SOURCES["Incoming Alerts / Events"]
+    STATIC["Static JSON dataset"]
+    STREAM["Live stream<br/>(syslog / webhook / file tail / kafka)"]
+    RANGE["Cyber Range export<br/>(versioned contract)"]
+  end
+
+  subgraph INGEST["Ingestion + Processing + Privacy"]
+    INTAKE["Intake & monitor<br/>(L1)"]
+    RAW["Raw immutable store<br/>(content-hashed, checkpointed)"]
+    VALIDATE["Validate structure + source<br/>(L3)"]
+    NORM["Normalize to canonical alert<br/>(L3)"]
+    DEDUP["Malformed / duplicate / repeat detection<br/>(L3)"]
+    REDACT["PII / secret redaction<br/>(L4)"]
+    STATIC --> INTAKE --> RAW
+    STREAM --> INTAKE
+    RANGE --> INTAKE
+    RAW --> VALIDATE --> NORM --> DEDUP --> REDACT
+  end
+
+  subgraph TIER1["Tier 1 — Alert Triage Engine (L5, L6)"]
+    CAT["Categorize alerts"]
+    SEV["Initial severity & priority"]
+    INFO["Informational vs actionable"]
+    SUSP_AUTH["Suspicious authentication"]
+    SUSP_PROC["Suspicious process / network"]
+    FP["Known false-positive patterns"]
+    EVID1["Initial evidence collection"]
+    ESCALATE["Escalate suspicious / insufficient to Tier 2"]
+    STATUS["Alert & incident status"]
+    TRIAGE_REPORT["Initial triage report"]
+    CAT --> SEV --> INFO
+    SUSP_AUTH --> CAT
+    SUSP_PROC --> CAT
+    FP --> SEV
+    INFO --> EVID1 --> ESCALATE --> STATUS --> TRIAGE_REPORT
+  end
+
+  subgraph TIER2["Tier 2 — Incident Investigation (L7, L8, L10, L11, L9)"]
+    CROSS["Cross-asset / source correlation<br/>(L7)"]
+    TIMELINE["Timeline reconstruction<br/>(L7)"]
+    LATERAL["Lateral movement<br/>(L7)"]
+    PRIVESC["Privilege escalation<br/>(L7)"]
+    INVEST["Investigate users/hosts/IPs/processes/files<br/>(L8)"]
+    COMPROM["Compromised accounts / endpoints<br/>(L8)"]
+    DB_CLOUD["DB & cloud activity<br/>(L8)"]
+    NETWORK["Network communication<br/>(L8)"]
+    SCOPE["Scope + business impact<br/>(L8)"]
+    GAPS["Missing / contradictory evidence<br/>(L8)"]
+    REMEDIATE["Containment + remediation recommendations<br/>(L8)"]
+    REASSESS["Reassess on new evidence<br/>(L8)"]
+    INVEST_REPORT["Complete investigation report<br/>(L17)"]
+    MITRE["MITRE ATT&CK mapping<br/>(L10)"]
+    TI["Threat Intel enrichment<br/>(L9)"]
+    KG["Security Knowledge Graph<br/>(L11)"]
+    CROSS --> TIMELINE --> LATERAL --> PRIVESC
+    CROSS --> INVEST --> COMPROM --> SCOPE --> GAPS --> REMEDIATE --> REASSESS --> INVEST_REPORT
+    DB_CLOUD --> INVEST
+    NETWORK --> INVEST
+    TI --> SEV
+    MITRE --> CAT
+    KG --> CROSS
+  end
+
+  subgraph EVIDENCE["Evidence Management (L12, L4)"]
+    EVSEL["Evidence selection + context-size limits<br/>(deterministic)"]
+    EVBUNDLE["Evidence Bundle<br/>(bounded, redacted, cited)"]
+    EVSEL --> EVBUNDLE
+  end
+
+  subgraph AGENT["Autonomous SOC Agent + LLM Orchestration (L13, L14)"]
+    AGENT["Configurable LLM roles<br/>(Tier 1 triage / Tier 2 investigator)"]
+    ROUTER["Provider router: local / remote aliases"]
+    GUARD["Guardrails: citations, no raw logs,<br/>token budget, circuit breaker"]
+    AGENT --> ROUTER --> GUARD
+  end
+
+  subgraph DECISION["Decision & Policy Engine (L15)"]
+    POLICY["Controlled playbooks + human approval gate<br/>(dry-run default)"]
+  end
+
+  subgraph RESPONSE["Response & Playbook Engine (L16)"]
+    RB["IP blocking"]
+    AD["Account disabling"]
+    CR["Credential rotation"]
+    SR["Session revocation"]
+    EI["Endpoint isolation"]
+    PT["Process termination"]
+    FR["Firewall rules"]
+    QF["File quarantine"]
+    NP["Network policy"]
+  end
+
+  subgraph FEEDBACK["Feedback + Evaluation (L18, L19)"]
+    FB["Analyst verdicts / corrections"]
+    EVAL["Metrics, drift, rule-tuning proposals"]
+  end
+
+  REDACT --> CAT
+  TRIAGE_REPORT --> FB
+  ESCALATE --> CROSS
+  REASSESS --> EVSEL --> EVBUNDLE --> AGENT --> POLICY
+  POLICY --> RB --> AD --> CR --> SR --> EI --> PT --> FR --> QF --> NP
+  INVEST_REPORT --> FB --> EVAL --> POLICY
+
+  HUMAN_T1["Analyst: approve escalation<br/>+ triage report"]
+  HUMAN_T2["Analyst: validate investigation<br/>+ report"]
+  HUMAN_APP["Analyst: approve / reject response"]
+  POLICY -.-> HUMAN_APP
+  HUMAN_T1 -.-> TIER1
+  HUMAN_T2 -.-> TIER2
+
+  EVBUNDLE -. "ONLY bounded evidence bundles" .-> AGENT
+  VALIDATE -. "NEVER raw logs" .-> AGENT
+
+  classDef llm fill:#553c9a,stroke:#b794f4,color:#fff
+  classDef policy fill:#742a2a,stroke:#fc8181,color:#fff
+  classDef response fill:#1a365d,stroke:#63b3ed,color:#fff
+  classDef human fill:#22543d,stroke:#68d391,color:#fff
+  class AGENT,ROUTER,GUARD llm
+  class POLICY,RB,AD,CR,SR,EI,PT,FR,QF,NP policy
+  class HUMAN_T1,HUMAN_T2,HUMAN_APP human

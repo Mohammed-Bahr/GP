@@ -1,0 +1,190 @@
+%% Autonomous SOC Platform — Architecture (Layers x Tiers)
+%% Flows: Ingestion -> Processing -> Privacy -> Detection/Triage(Correlation)->
+%% Investigation -> Decision/Policy -> Response(Playbooks) -> Reporting -> Feedback/Eval.
+%% Tier 1 = Alert Triage; Tier 2 = Incident Investigation; Response = controlled playbooks.
+%% LLM boundary: only EvidenceBundle + bounded context; never raw logs.
+
+flowchart TB
+
+  subgraph EXT["External / Separate Systems"]
+    RANGE["Mini-Enterprise Cyber Range<br/>(separate repo/deployment)"]
+    INTEL["Threat Intel feeds<br/>(STIX / MISP / CSV bundles)"]
+    LLM_LOCAL["Local LLM runtime<br/>(OpenAI-compatible)"]
+    LLM_REMOTE["Remote LLM API<br/>(OpenAI-compatible)"]
+    TARGETS["Response targets<br/>(firewall / EDR / IAM / ticketing)"]
+    HUMAN["SOC Analyst<br/>(Tier 1 / Tier 2 / approval)"]
+  end
+
+  subgraph SOC["Autonomous SOC Platform (Python deterministic core)"]
+
+    direction TB
+
+    subgraph L1["L1 Ingestion Layer"]
+      ING["Alert intake & monitoring<br/>(static JSON + live streaming)"]
+      CHK["Checkpointing + raw store<br/>(immutable, content-hashed)"]
+      ING --> CHK
+    end
+
+    subgraph L2["L2 Connector & Integration Layer"]
+      CONN["Source adapters<br/>(syslog/webhook/kafka/range)"]
+      RANGE_ADAPTER["Range Adapter<br/>(versioned JSON/HTTP contract)"]
+      CONN --> RANGE_ADAPTER
+    end
+
+    subgraph L3["L3 Event Processing Layer"]
+      VALIDATE["Validate event structure<br/>+ source information"]
+      NORMALIZE["Normalize to canonical alert<br/>event schema"]
+      DEDUP["Detect malformed / duplicated /<br/>repeated alerts"]
+      VALIDATE --> NORMALIZE --> DEDUP
+    end
+
+    subgraph L4["L4 Privacy & Data Protection Layer"]
+      REDACT["Redact PII / secrets / credentials<br/>before any downstream use"]
+      PRIV["Privacy-preserving store<br/>+ access audit"]
+      REDACT --> PRIV
+    end
+
+    subgraph L5["L5 Detection Engine"]
+      CAT["Categorize alerts"]
+      SEV["Initial severity & priority"]
+      SUSP_AUTH["Suspicious authentication"]
+      SUSP_PROC["Suspicious process / network"]
+      INFO["Informational vs actionable<br/>alert discrimination"]
+      CAT --> SEV --> INFO
+      SUSP_AUTH --> CAT
+      SUSP_PROC --> CAT
+    end
+
+    subgraph L6["L6 Alert Triage Engine (Tier 1)"]
+      TRIAGE["Initial evidence collection<br/>+ FP pattern matching"]
+      ESCALATE["Escalate suspicious /<br/>insufficient cases to Tier 2"]
+      STATUS["Alert & incident status<br/>maintenance"]
+      TRIAGE_REPORT["Initial triage report"]
+      TRIAGE --> ESCALATE --> STATUS
+      ESCALATE --> TRIAGE_REPORT
+    end
+
+    subgraph L7["L7 Correlation Engine"]
+      CROSS["Correlate across assets<br/>+ telemetry sources"]
+      TIMELINE["Incident timeline<br/>reconstruction"]
+      LATERAL["Lateral movement detection"]
+      PRIVESC["Privilege escalation detection"]
+      IOC["Related IOC identification"]
+      CROSS --> TIMELINE --> LATERAL
+      PRIVESC --> LATERAL
+      IOC --> TIMELINE
+    end
+
+    subgraph L8["L8 Incident Investigation Engine (Tier 2)"]
+      INVEST["Investigate users / hosts /<br/>IPs / processes / files"]
+      COMPROM["Compromised accounts<br/>+ endpoints identification"]
+      DB_CLOUD["Database & cloud activity"]
+      NETWORK["Network communication"]
+      SCOPE["Incident scope + business impact"]
+      GAPS["Missing / contradictory evidence"]
+      REMEDIATE["Containment + remediation<br/>recommendations"]
+      REASSESS["Reassess after new evidence"]
+      INVEST_REPORT["Complete investigation report"]
+      INVEST --> COMPROM --> SCOPE --> GAPS --> REMEDIATE --> REASSESS --> INVEST_REPORT
+      DB_CLOUD --> INVEST
+      NETWORK --> INVEST
+    end
+
+    subgraph L9["L9 Threat Intelligence Engine"]
+      TI_LOOKUP["IOC enrichment<br/>(local cache + providers)"]
+    end
+
+    subgraph L10["L10 MITRE ATT&CK Mapping"]
+      MITRE["Map behaviors to ATT&CK<br/>techniques / tactics"]
+    end
+
+    subgraph L11["L11 Security Knowledge Graph"]
+      KG["Entities + relationships<br/>(user, host, IP, process, file)"]
+    end
+
+    subgraph L12["L12 Evidence Management"]
+      EVSEL["Evidence selection + context-size limits"]
+      EVBUNDLE["Evidence Bundle<br/>(bounded, cited, redacted)"]
+      EVSEL --> EVBUNDLE
+    end
+
+    subgraph L13["L13 Autonomous SOC Agent"]
+      AGENT["Configurable LLM roles<br/>(Tier 1 triage / Tier 2 investigator)"]
+    end
+
+    subgraph L14["L14 LLM Orchestration & Model Routing"]
+      ROUTER["Provider router<br/>(local / remote aliases)"]
+      GUARD["Guardrails: citations required,<br/>no raw logs, context budget"]
+      ROUTER --> GUARD
+    end
+
+    subgraph L15["L15 Decision & Policy Engine"]
+      POLICY["Controlled playbooks +<br/>human approval gate"]
+    end
+
+    subgraph L16["L16 Response & Playbook Engine"]
+      RB["IP blocking recommendations"]
+      AD["Account disabling recommendations"]
+      CR["Credential rotation recommendations"]
+      SR["Session revocation recommendations"]
+      EI["Endpoint isolation recommendations"]
+      PT["Process termination recommendations"]
+      FR["Firewall rule recommendations"]
+      QF["Suspicious file quarantine recommendations"]
+      NP["Network policy enforcement recommendations"]
+    end
+
+    subgraph L17["L17 Incident Reporting"]
+      REPORT_BUILD["Triage + investigation reports<br/>from evidence, not free text"]
+      EXPORT["Exporters: md / json / pdf / stix"]
+      REPORT_BUILD --> EXPORT
+    end
+
+    subgraph L18["L18 Analyst Feedback"]
+      FB_CAP["Analyst verdicts / corrections"]
+    end
+
+    subgraph L19["L19 Evaluation & Monitoring"]
+      EVAL["Metrics, drift, model/provider<br/>evaluation, rule tuning proposals"]
+    end
+  end
+
+  CHK --> VALIDATE
+  NORMALIZE --> REDACT
+  REDACT --> CAT
+  INFO --> TRIAGE
+  TI_LOOKUP --> SEV
+  MITRE --> CAT
+  KG --> CROSS
+  ESCALATE --> CROSS
+  CROSS --> INVEST
+  EVBUNDLE --> AGENT
+  AGENT --> POLICY
+  POLICY --> RB
+  RB --> AD --> CR --> SR --> EI --> PT --> FR --> QF --> NP
+  REASSESS --> REPORT_BUILD
+  FB_CAP --> EVAL
+  EVAL --> POLICY
+
+  RANGE_ADAPTER -.-> ING
+  INTEL -.-> TI_LOOKUP
+  LLM_LOCAL -.-> ROUTER
+  LLM_REMOTE -.-> ROUTER
+  TARGETS -.-> L16
+  HUMAN -.-> POLICY
+  HUMAN -.-> FB_CAP
+  HUMAN -.-> TRIAGE_REPORT
+  HUMAN -.-> INVEST_REPORT
+
+  EVBUNDLE -. "ONLY bounded evidence bundles" .-> AGENT
+  VALIDATE -. "NEVER raw logs to LLM" .-> ROUTER
+
+  classDef external fill:#2d3748,stroke:#cbd5e0,color:#fff
+  classDef llm fill:#553c9a,stroke:#b794f4,color:#fff
+  classDef policy fill:#742a2a,stroke:#fc8181,color:#fff
+  classDef response fill:#1a365d,stroke:#63b3ed,color:#fff
+  classDef human fill:#22543d,stroke:#68d391,color:#fff
+  class RANGE,INTEL,LLM_LOCAL,LLM_REMOTE,TARGETS external
+  class AGENT,ROUTER,GUARD llm
+  class POLICY,RB,AD,CR,SR,EI,PT,FR,QF,NP policy
+  class HUMAN human

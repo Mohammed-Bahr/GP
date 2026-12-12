@@ -1,0 +1,145 @@
+# Autonomous SOC Platform Configuration
+# Copy this file to config/local.yaml for local overrides.
+# Never commit secrets or API keys to version control.
+# Use ${ENV_VAR_NAME} syntax for environment variable substitution.
+
+project:
+  name: "autonomous_soc"
+  environment: "development"
+
+privacy:
+  data_classification: "test_data"
+  redact_sensitive_fields: true
+  allow_external_llm: true
+  allowed_hosts: []
+  pseudonymization:
+    enabled: true
+    method: "hmac"
+    preserve_consistent_identity: true
+    mapping_storage: "restricted"
+
+llm:
+  default_provider: "openai_compatible"
+  default_model: "model-name"
+
+  roles:
+    triage:
+      enabled: true
+      provider: "openai_compatible"
+      base_url: "https://example.com/v1"
+      api_key_env: "SOC_TRIAGE_API_KEY"
+      model: "model-name"
+      temperature: 0.0
+      max_tokens: 1200
+
+    facts:
+      enabled: true
+      provider: "openai_compatible"
+      base_url: "https://example.com/v1"
+      api_key_env: "SOC_FACTS_API_KEY"
+      model: "model-name"
+      temperature: 0.0
+      max_tokens: 1500
+
+    planner:
+      enabled: true
+      provider: "openai_compatible"
+      base_url: "https://example.com/v1"
+      api_key_env: "SOC_PLANNER_API_KEY"
+      model: "model-name"
+      temperature: 0.0
+      max_tokens: 1200
+
+    investigator:
+      enabled: true
+      provider: "openai_compatible"
+      base_url: "https://example.com/v1"
+      api_key_env: "SOC_INVESTIGATOR_API_KEY"
+      model: "model-name"
+      temperature: 0.0
+      max_tokens: 2500
+
+    judge:
+      enabled: true
+      provider: "openai_compatible"
+      base_url: "https://example.com/v1"
+      api_key_env: "SOC_JUDGE_API_KEY"
+      model: "model-name"
+      temperature: 0.0
+      max_tokens: 1000
+
+    remediation:
+      enabled: true
+      provider: "openai_compatible"
+      base_url: "https://example.com/v1"
+      api_key_env: "SOC_REMEDIATION_API_KEY"
+      model: "model-name"
+      temperature: 0.2
+      max_tokens: 1500
+
+    report_writer:
+      enabled: true
+      provider: "openai_compatible"
+      base_url: "https://example.com/v1"
+      api_key_env: "SOC_REPORT_API_KEY"
+      model: "model-name"
+      temperature: 0.1
+      max_tokens: 2000
+
+  options:
+    timeout_s: 60
+    max_retries: 3
+    max_concurrency: 3
+    requests_per_minute: 30
+    context_limit_tokens: 8000
+    max_events_per_context: 30
+    max_evidence_chars: 3000
+    max_tool_calls_per_investigation: 12
+
+ingestion:
+  static_dataset_path: null
+  stream_type: null
+  stream_uri: null
+  checkpoint_dir: .checkpoints
+
+pipeline:
+  mode: "static"
+  batch_size: 500
+  concurrency: 4
+  output_dir: "outputs"
+  cache_dir: ".cache"
+
+detection:
+  rules_dir: config/detections
+  ml_enabled: false
+  model_dir: models
+  sigma_enabled: true
+  isolation_forest_enabled: true
+  lof_enabled: false
+  one_class_svm_enabled: false
+  dbscan_enabled: false
+
+triage:
+  auto_close_supported_false_positives: false
+  escalation_threshold: 0.70
+  require_evidence: true
+
+investigation:
+  attack_mapping_enabled: true
+  threat_intelligence_enabled: true
+  knowledge_graph_enabled: true
+
+response:
+  simulation_mode: true
+  require_approval: true
+  allow_automatic_containment: false
+  allowed_actions: []
+
+audit:
+  enabled: true
+  store_inputs: false
+  store_outputs: true
+
+feedback:
+  enabled: true
+  require_analyst_validation: true

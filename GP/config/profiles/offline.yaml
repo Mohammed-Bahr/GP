@@ -1,0 +1,23 @@
+profile: offline
+log_level: INFO
+json_logs: true
+
+llm:
+  providers:
+    local-reasoning:
+      type: openai_compatible
+      endpoint_ref: ${env:SOC_LOCAL_LLM_ENDPOINT}
+      model_alias: local-fast
+  roles:
+    triage:
+      provider_alias: local-reasoning
+      model_alias: local-fast
+      max_input_tokens: 4096
+      max_output_tokens: 1024
+      temperature: 0.0
+
+response:
+  dry_run_default: true
+
+range:
+  enabled: false

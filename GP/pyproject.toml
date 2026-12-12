@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "autonomous-soc"
+version = "0.1.0"
+description = "Offline-capable, modular, evidence-driven Autonomous SOC platform"
+readme = "README.md"
+requires-python = ">=3.11"
+authors = [{ name = "Autonomous SOC Platform" }]
+license = "Proprietary"
+dependencies = [
+    "pydantic>=2.0",
+    "PyYAML>=6.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "pytest-cov>=5.0",
+]
+
+[project.scripts]
+soc = "autonomous_soc.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["autonomous_soc*"]

@@ -1,0 +1,155 @@
+# Mini-Enterprise Cyber Range integration profile
+# This profile configures the SOC to integrate with a separate Cyber Range.
+# The range is a separate system - this config only defines the SOC side
+# of the integration contract.
+
+profile: range
+log_level: INFO
+json_logs: true
+
+# Ingestion configuration for range data
+ingestion:
+  static_dataset_path: null  # Set to range export file path if using static import
+  stream_type: null
+  stream_uri: null
+  checkpoint_dir: .checkpoints
+
+# LLM configuration - can use remote LLM for analysis of range events
+llm:
+  default_provider: "openai_compatible"
+  default_model: "model-name"
+
+  roles:
+    triage:
+      enabled: true
+      provider: "openai_compatible"
+      base_url: "${env:SOC_LLM_TRIAGE_ENDPOINT}"
+      api_key_env: "SOC_LLM_TRIAGE_API_KEY"
+      model: "${SOC_LLM_TRIAGE_MODEL}"
+      temperature: 0.0
+      max_tokens: 1200
+
+    investigator:
+      enabled: true
+      provider: "openai_compatible"
+      base_url: "${env:SOC_LLM_INVESTIGATOR_ENDPOINT}"
+      api_key_env: "SOC_LLM_INVESTIGATOR_API_KEY"
+      model: "${SOC_LLM_INVESTIGATOR_MODEL}"
+      temperature: 0.1
+      max_tokens: 2500
+
+    correlation_explainer:
+      enabled: true
+      provider: "openai_compatible"
+      base_url: "${env:SOC_LLM_CORRELATION_ENDPOINT}"
+      api_key_env: "SOC_LLM_CORRELATION_API_KEY"
+      model: "${SOC_LLM_CORRELATION_MODEL}"
+      temperature: 0.1
+      max_tokens: 3072
+
+    report_writer:
+      enabled: true
+      provider: "openai_compatible"
+      base_url: "${env:SOC_LLM_REPORT_ENDPOINT}"
+      api_key_env: "SOC_LLM_REPORT_API_KEY"
+      model: "${SOC_LLM_REPORT_MODEL}"
+      temperature: 0.3
+      max_tokens: 4096
+
+  options:
+    timeout_s: 60
+    max_retries: 3
+    max_concurrency: 3
+    requests_per_minute: 30
+    context_limit_tokens: 8000
+    max_events_per_context: 30
+    max_evidence_chars: 3000
+    max_tool_calls_per_investigation: 12
+
+# Threat intelligence integration from range
+intel:
+  sources:
+    - name: "range_intel"
+      type: "range"
+      endpoint: "${env:SOC_RANGE_INTEL_ENDPOINT}"
+      api_key_env: "SOC_INTEL_API_KEY"
+      enabled: true
+
+# Detection rules specific to range scenarios
+detection:
+  rules_dir: "config/detections/range"
+  ml_enabled: true
+  model_dir: "models/range"
+  sigma_enabled: true
+  isolation_forest_enabled: true
+  lof_enabled: false
+  one_class_svm_enabled: false
+  dbscan_enabled: false
+
+# Threat intelligence from range
+threat_intelligence:
+  enabled: true
+  sources:
+    - name: "range_iocs"
+      type: "range"
+      endpoint: "${env:SOC_RANGE_INTEL_ENDPOINT}"
+      api_key_env: "SOC_RANGE_INTEL_API_KEY"
+      enabled: true
+
+# Response configuration
+response:
+  simulation_mode: true
+  require_approval: true
+  allow_automatic_containment: false
+  allowed_actions: []
+
+# Range adapter configuration
+range:
+  enabled: true
+  base_url: "${env:SOC_RANGE_API_URL}"
+  api_key_env: "SOC_RANGE_API_KEY"
+  contract_version: "1.0"
+  contract_schema: "config/schemas/range_contract/v1.json"
+
+  # Range sources to connect to
+  sources:
+    - name: "windows-01"
+      source_type: "windows_event_log"
+      endpoint: "${env:SOC_RANGE_WIN_01_ENDPOINT}"
+      enabled: true
+    - name: "ubuntu-01"
+      source_type: "syslog"
+      endpoint: "${env:SOC_RANGE_UBUNTU_01_ENDPOINT}"
+      enabled: true
+    - "postgresql-01":
+      source_type: "postgresql"
+      endpoint: "${env:SOC_RANGE_POSTGRES_01_ENDPOINT}"
+      enabled: true
+    - "mysql-01":
+      source_type: "mysql"
+      endpoint: "${env:SOC_RANGE_MYSQL_01_ENDPOINT}"
+      enabled: true
+    - "samba-ad-01":
+      source_type: "ldap"
+      endpoint: "${env:SOC_RANGE_SAMBA_AD_01_ENDPOINT}"
+      enabled: true
+    - "win-01":
+      source_type: "windows_event_log"
+      endpoint: "${env:SOC_RANGE_WIN_01_ENDPOINT}"
+      enabled: true
+    - "localstack-01":
+      source_type: "cloudtrail"
+      endpoint: "${env:SOC_RANGE_LOCALSTACK_01_ENDPOINT}"
+      enabled: true
+    - "suricata-01":
+      source_type: "suricata_eve"
+      endpoint: "${env:SOC_RANGE_SURICATA_01_ENDPOINT}"
+      enabled: true
+    - "zeek-01":
+      source_type: "zeek"
+      endpoint: "${env:SOC_RANGE_ZEEK_01_ENDPOINT}"
+      enabled: true
+    - "wazuh-manager":
+      source_type: "wazuh_alert"
+      endpoint: "${env:SOC_RANGE_WAZUH_ENDPOINT}"
+      enabled: true

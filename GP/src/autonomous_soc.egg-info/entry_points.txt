@@ -1,0 +1,2 @@
+[console_scripts]
+soc = autonomous_soc.cli:main
