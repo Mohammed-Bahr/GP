@@ -1,0 +1,23 @@
+services:
+  api:
+    build: .
+    container_name: mini-enterprise-api
+    ports:
+      - "8000:8000"
+    environment:
+      LOG_FILE: /app/logs/events.jsonl
+      ALERT_LOG_FILE: /app/logs/alerts.jsonl
+    volumes:
+      # Bind mount keeps the JSONL logs on the host and across container restarts.
+      # The :z suffix allows writing on SELinux-enabled Linux hosts.
+      - ./logs:/app/logs:z
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=2)"
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s

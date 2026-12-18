@@ -1,0 +1,13 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Environment and editor files
+.env
+.idea/
+.vscode/
+
+# Generated logs (the directory is kept with .gitkeep)
+logs/*.jsonl
